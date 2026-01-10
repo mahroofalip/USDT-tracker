@@ -1,9 +1,9 @@
-import Dashboard from "../components/Dashboard";
+import { Outlet } from "react-router-dom";
 
 export default function AppLayout() {
   return (
-    <>
-      <Dashboard />
-    </>
+    <div className="app-layout">
+      <Outlet />
+    </div>
   );
 }
