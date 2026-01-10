@@ -61,7 +61,7 @@ export default function Dashboard() {
       className="logout-btn"
       onClick={async () => {
         await supabase.auth.signOut();
-        window.location.reload();
+        navigate("/login");
       }}
     >
       Logout

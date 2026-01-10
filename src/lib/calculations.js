@@ -63,10 +63,7 @@ export function calculateNet(trades, bonuses, extras) {
   const trade = calculateTrades(trades);
   const bonus = calculateBonus(bonuses);
   const extra = calculateExtra(extras);
-
-  const netProfit = Number(trade.tradeProfit || 0) + Number(bonus || 0);
-   console.log(trade, ";;;;;;;;;;;;;;;;;;;;");
-   
+  const netProfit = Number(trade.tradeProfit || 0) + Number(bonus || 0);   
   return {
     expense: trade.expense || 0,
     income: trade.sellIncome + bonus + extra,

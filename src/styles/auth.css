@@ -127,3 +127,47 @@ html, body, #root {
 .auth-footer a:hover {
   text-decoration: underline;
 }
+
+
+.auth-message {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  text-align: center;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.auth-message.success {
+  color: #0f5132;
+  background: #d1e7dd;
+  border: 1px solid #badbcc;
+}
+
+.auth-message.error {
+  color: #842029;
+  background: #f8d7da;
+  border: 1px solid #f5c2c7;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+.auth-message.success {
+  color: #0f5132;
+  background: #d1e7dd;
+}
+
+.auth-message.error {
+  color: #842029;
+  background: #f8d7da;
+}

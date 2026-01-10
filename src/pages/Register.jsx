@@ -7,11 +7,15 @@ export default function Register() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState(null);
+  const [messageType, setMessageType] = useState(""); // "success" | "error"
+
   const navigate = useNavigate();
 
   const handleRegister = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setMessage(null);
 
     const { error } = await supabase.auth.signUp({
       email,
@@ -21,10 +25,14 @@ export default function Register() {
     setLoading(false);
 
     if (error) {
-      alert(error.message);
+      setMessage(error.message);
+      setMessageType("error");
     } else {
-      alert("Account created. Please login.");
-      navigate("/login");
+      setMessage(
+        "Account created successfully! Please verify your email"
+      );
+      setMessageType("success");
+
     }
   };
 
@@ -34,9 +42,7 @@ export default function Register() {
         <div className="auth-header">
           <div className="auth-logo">$</div>
           <div className="auth-title">Create Account</div>
-          <div className="auth-subtitle">
-            USDT Profit Tracker
-          </div>
+          <div className="auth-subtitle">USDT Profit Tracker</div>
         </div>
 
         <form className="auth-form" onSubmit={handleRegister}>
@@ -65,11 +71,17 @@ export default function Register() {
           >
             {loading ? "Creating..." : "Create Account"}
           </button>
+
+          {/* Status Message */}
+          {message && (
+            <div className={`auth-message ${messageType}`}>
+              {message}
+            </div>
+          )}
         </form>
 
         <div className="auth-footer">
-          Already have an account?{" "}
-          <Link to="/login">Login</Link>
+          Already have an account? <Link to="/login">Login</Link>
         </div>
       </div>
     </div>

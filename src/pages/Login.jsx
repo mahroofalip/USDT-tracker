@@ -1,16 +1,21 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "../styles/auth.css";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState(null);
+  const [messageType, setMessageType] = useState(""); // "success" | "error"
+
+  const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setMessage(null);
 
     const { error } = await supabase.auth.signInWithPassword({
       email,
@@ -19,7 +24,17 @@ export default function Login() {
 
     setLoading(false);
 
-    if (error) alert(error.message);
+    if (error) {
+      setMessage(error.message);
+      setMessageType("error");
+    } else {
+      setMessage("Login successful! Redirecting...");
+      setMessageType("success");
+
+      setTimeout(() => {
+        navigate("/dashboard"); // change if needed
+      }, 1200);
+    }
   };
 
   return (
@@ -59,6 +74,13 @@ export default function Login() {
           >
             {loading ? "Logging in..." : "Login"}
           </button>
+
+          {/* Status Message */}
+          {message && (
+            <div className={`auth-message ${messageType}`}>
+              {message}
+            </div>
+          )}
         </form>
 
         <div className="auth-footer">
