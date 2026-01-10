@@ -1,44 +1,81 @@
+// =====================
+// TRADES
+// =====================
 export function calculateTrades(trades) {
   const buyTrades = trades.filter(t => t.type === "BUY");
   const sellTrades = trades.filter(t => t.type === "SELL");
 
-  const totalBuy = buyTrades.reduce((sum, t) => sum + Number(t.inr_amount), 0);
-  const totalSell = sellTrades.reduce((sum, t) => sum + Number(t.inr_amount), 0);
+  // 💸 Money spent
+  const expense = buyTrades.reduce(
+    (sum, t) => sum + Number(t.inr_amount || 0),
+    0
+  );
+
+  // 💰 Money received from sells
+  const sellIncome = sellTrades.reduce(
+    (sum, t) => sum + Number(t.inr_amount || 0),
+    0
+  );
+
+  // 📈 Pure trading profit
+  const tradeProfit = sellTrades.reduce(
+    (sum, t) => sum + Number(t.profit || 0),
+    0
+  );
 
   return {
-    totalBuy,
-    totalSell,
-    turnover: totalBuy + totalSell,
-    tradeProfit: totalSell - totalBuy
+    expense,
+    sellIncome,
+    tradeProfit,
+    turnover: expense + sellIncome,
   };
 }
 
+// =====================
+// BONUS
+// =====================
 export function calculateBonus(bonuses) {
-  return bonuses.reduce((sum, b) => sum + Number(b.amount), 0);
+  return bonuses.reduce(
+    (sum, b) => sum + Number(b.amount || 0),
+    0
+  );
 }
 
+// =====================
+// EXTRA
+// =====================
 export function calculateExtra(extras) {
-  const kept = extras
-    .filter(e => e.status === "KEPT")
-    .reduce((sum, e) => sum + Number(e.amount), 0);
+  let balance = 0;
 
-  const returned = extras
-    .filter(e => e.status === "RETURNED")
-    .reduce((sum, e) => sum + Number(e.amount), 0);
+  extras.forEach(e => {
+    const amt = Number(e.amount || 0);
+    if (e.status === "KEPT") balance += amt;
+    if (e.status === "RETURNED") balance -= amt;
+  });
 
-  return { kept, returned };
+  return balance;
 }
 
+// =====================
+// NET
+// =====================
 export function calculateNet(trades, bonuses, extras) {
   const trade = calculateTrades(trades);
   const bonus = calculateBonus(bonuses);
   const extra = calculateExtra(extras);
 
+  const netProfit = Number(trade.tradeProfit || 0) + Number(bonus || 0);
+   console.log(trade, ";;;;;;;;;;;;;;;;;;;;");
+   
   return {
-    ...trade,
-    bonus,
-    extraKept: extra.kept,
-    extraReturned: extra.returned,
-    netProfit: trade.tradeProfit + bonus + extra.kept
+    expense: trade.expense || 0,
+    income: trade.sellIncome + bonus + extra,
+    turnover: trade.turnover + extra + bonus|| 0,
+    profit: trade.tradeProfit || 0,
+    bonus: bonus || 0,
+    extraKept: extra || 0,
+    // ✅ ALWAYS A NUMBER
+    netProfit,
   };
 }
+

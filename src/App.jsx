@@ -4,6 +4,8 @@ import Register from "./pages/Register";
 import AppLayout from "./pages/AppLayout";
 import { supabase } from "./lib/supabase";
 import { useEffect, useState } from "react";
+import Graphs from "./pages/Graphs";
+import Dashboard from "./components/Dashboard";
 
 export default function App() {
   const [loading, setLoading] = useState(true);
@@ -54,6 +56,8 @@ export default function App() {
           path="/*"
           element={session ? <AppLayout /> : <Navigate to="/login" />}
         />
+        <Route path="/graphs" element={<Graphs />} />
+        <Route path="/" element={<Dashboard />} />
       </Routes>
     </BrowserRouter>
   );

@@ -1,61 +1,90 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
 
-export default function ExtraAmountForm({ user, onSaved }) {
+export default function ExtraAmountForm({ onSaved }) {
   const [amount, setAmount] = useState("");
-  const [type, setType] = useState("EXCESS");
   const [status, setStatus] = useState("KEPT");
   const [note, setNote] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const saveExtra = async () => {
-    if (!amount) return alert("Enter amount");
+    if (!amount || Number(amount) <= 0) {
+      alert("Enter a valid amount");
+      return;
+    }
 
-    await supabase.from("extra_amounts").insert({
-      user_id: user.id,
-      entry_date: new Date(),
-      amount,
-      type,
-      status,
-      note
-    });
+    setLoading(true);
 
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      alert("Not logged in");
+      setLoading(false);
+      return;
+    }
+
+    // ✅ CORRECT INSERT (with returned row)
+    const { data, error } = await supabase
+      .from("extra_amounts")
+      .insert({
+        user_id: user.id,
+        amount: Number(amount),
+        status, // KEPT / RETURNED
+        note,
+        created_at: new Date(),
+      })
+      .select()
+      .single();
+
+    setLoading(false);
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    // Reset form
     setAmount("");
+    setStatus("KEPT");
     setNote("");
-    onSaved();
+
+    // ✅ INSTANT DASHBOARD UPDATE
+    onSaved && onSaved(data);
   };
 
   return (
-    <div className="bg-blue-50 p-4 rounded shadow">
-      <h2 className="font-bold mb-2 text-blue-700">Extra Amount / Adjustment</h2>
+    <div className="card">
+      {/* <h2>Extra Amount / Adjustment</h2> */}
 
-      <input className="border p-2 mb-2 w-full"
-        placeholder="Amount"
+      <input
+        className="input"
+        type="number"
+        placeholder="Amount (₹)"
         value={amount}
-        onChange={e => setAmount(e.target.value)}
+        onChange={(e) => setAmount(e.target.value)}
       />
 
-      <select className="border p-2 mb-2 w-full" onChange={e => setType(e.target.value)}>
-        <option value="EXCESS">Excess Received</option>
-        <option value="ADJUSTMENT">Adjustment</option>
-        <option value="REFUND">Refund</option>
+      <select
+        className="input"
+        value={status}
+        onChange={(e) => setStatus(e.target.value)}
+      >
+        <option value="KEPT">Kept In Account</option>
+        <option value="RETURNED">Adjusted In Account</option>
       </select>
 
-      <select className="border p-2 mb-2 w-full" onChange={e => setStatus(e.target.value)}>
-        <option value="KEPT">Kept</option>
-        <option value="RETURNED">Returned</option>
-      </select>
-
-      <input className="border p-2 mb-2 w-full"
-        placeholder="Note"
+      <input
+        className="input"
+        placeholder="Note (optional)"
         value={note}
-        onChange={e => setNote(e.target.value)}
+        onChange={(e) => setNote(e.target.value)}
       />
 
       <button
+        className="primary-btn"
         onClick={saveExtra}
-        className="bg-blue-600 text-white w-full py-2 rounded"
+        disabled={loading}
       >
-        Save Extra Amount
+        {loading ? "Saving..." : "Save Extra Amount"}
       </button>
     </div>
   );

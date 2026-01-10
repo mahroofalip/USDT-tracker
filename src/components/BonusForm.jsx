@@ -1,13 +1,17 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
 
-export default function BonusForm({ user, onSaved }) {
+export default function BonusForm({  onSaved }) {
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
 
   const saveBonus = async () => {
     if (!amount) return alert("Enter bonus amount");
+const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
+    if (!user) return alert("Not logged in");
     await supabase.from("bonuses").insert({
       user_id: user.id,
       bonus_date: new Date(),

@@ -1,4 +1,4 @@
-import { useState, useEffect, use } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 
 export default function TradeForm({ onSaved }) {
@@ -10,106 +10,127 @@ export default function TradeForm({ onSaved }) {
   const [profit, setProfit] = useState(0);
   const [note, setNote] = useState("");
 
-  // Load average buy rate
+  // =========================
+  // LOAD AVG BUY RATE
+  // =========================
   useEffect(() => {
     const loadAvgBuy = async () => {
-      const { data: buys } = await supabase
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const { data } = await supabase
         .from("trades")
         .select("inr_amount, usdt_quantity")
-        .eq("type", "BUY");
+        .eq("type", "BUY")
+        .eq("user_id", user.id);
 
-      if (!buys || buys.length === 0) return;
+      if (!data || data.length === 0) {
+        setAvgBuyRate(0);
+        return;
+      }
 
-      const totalInr = buys.reduce((s, b) => s + Number(b.inr_amount), 0);
-      const totalUsdt = buys.reduce((s, b) => s + Number(b.usdt_quantity), 0);
+      const totalInr = data.reduce((s, b) => s + Number(b.inr_amount), 0);
+      const totalUsdt = data.reduce((s, b) => s + Number(b.usdt_quantity), 0);
 
-      setAvgBuyRate(totalInr / totalUsdt);
+      setAvgBuyRate(totalUsdt ? totalInr / totalUsdt : 0);
     };
 
     loadAvgBuy();
   }, []);
 
-  // Calculations
+  // =========================
+  // LIVE CALC
+  // =========================
   useEffect(() => {
+    if (!rate) return;
+
     if (type === "BUY") {
-      setUsdt(inr && rate ? (inr / rate).toFixed(4) : "");
+      setUsdt(inr ? (Number(inr) / Number(rate)).toFixed(4) : "");
       setProfit(0);
-    } else {
-      setInr(usdt && rate ? (usdt * rate).toFixed(2) : "");
-      setProfit(
-        usdt && rate
-          ? ((rate - avgBuyRate) * usdt).toFixed(2)
-          : 0
-      );
+    }
+
+    if (type === "SELL") {
+      setInr(usdt ? (Number(usdt) * Number(rate)).toFixed(2) : "");
+
+      if (avgBuyRate > 0 && usdt) {
+        setProfit(((Number(rate) - avgBuyRate) * Number(usdt)).toFixed(2));
+      } else {
+        setProfit(0); // no buy history
+      }
     }
   }, [type, inr, rate, usdt, avgBuyRate]);
 
+  // =========================
+  // SAVE
+  // =========================
   const saveTrade = async () => {
     const { data: { user } } = await supabase.auth.getUser();
-    console.log(user);
-    
     if (!user) return alert("Not logged in");
 
-    await supabase.from("trades").insert({
+    const { error } = await supabase.from("trades").insert({
       user_id: user.id,
       type,
-      inr_amount: inr,
-      rate,
-      usdt_quantity: usdt,
-      profit: type === "SELL" ? profit : 0,
+      inr_amount: Number(inr),
+      rate: Number(rate),
+      usdt_quantity: Number(usdt),
+      profit: type === "SELL" && avgBuyRate > 0 ? Number(profit) : 0,
       note,
       trade_date: new Date(),
     });
 
+    if (error) return alert(error.message);
+
     setInr("");
     setRate("");
     setUsdt("");
+    setProfit(0);
     setNote("");
+
     onSaved && onSaved();
   };
 
   return (
     <>
-      <select value={type} onChange={(e) => setType(e.target.value)}>
+      <select value={type} onChange={e => setType(e.target.value)}>
         <option value="BUY">BUY</option>
         <option value="SELL">SELL</option>
       </select>
 
       {type === "BUY" ? (
-        <input
-          placeholder="INR Amount"
-          value={inr}
-          onChange={(e) => setInr(e.target.value)}
-        />
+        <input placeholder="INR Amount" value={inr} onChange={e => setInr(e.target.value)} />
       ) : (
-        <input
-          placeholder="USDT Quantity"
-          value={usdt}
-          onChange={(e) => setUsdt(e.target.value)}
-        />
+        <input placeholder="USDT Quantity" value={usdt} onChange={e => setUsdt(e.target.value)} />
       )}
 
       <input
         placeholder="Rate (₹ per USDT)"
         value={rate}
-        onChange={(e) => setRate(e.target.value)}
+        onChange={e => setRate(e.target.value)}
       />
 
       {type === "BUY" && <div>USDT: {usdt}</div>}
+
       {type === "SELL" && (
         <>
           <div>INR Received: ₹ {inr}</div>
-          <div style={{ color: profit >= 0 ? "#22c55e" : "#ef4444" }}>
-            Profit: ₹ {profit}
-          </div>
+          {avgBuyRate > 0 ? (
+            <div style={{ color: profit >= 0 ? "#22c55e" : "#ef4444" }}>
+              Profit: ₹ {profit}
+            </div>
+          ) : (
+            <div style={{ color: "#facc15" }}>
+              Profit: N/A (no BUY history)
+            </div>
+          )}
         </>
       )}
 
       <input
         placeholder="Note (optional)"
         value={note}
-        onChange={(e) => setNote(e.target.value)}
+        onChange={e => setNote(e.target.value)}
       />
+
       <button onClick={saveTrade}>Save Trade</button>
     </>
   );
