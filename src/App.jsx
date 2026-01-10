@@ -6,6 +6,7 @@ import { supabase } from "./lib/supabase";
 import { useEffect, useState } from "react";
 import Graphs from "./pages/Graphs";
 import Dashboard from "./components/Dashboard";
+import Reports from "./pages/Reports";
 
 export default function App() {
   const [loading, setLoading] = useState(true);
@@ -58,6 +59,7 @@ export default function App() {
         />
         <Route path="/graphs" element={<Graphs />} />
         <Route path="/" element={<Dashboard />} />
+        <Route path="/reports" element={<Reports />} />
       </Routes>
     </BrowserRouter>
   );

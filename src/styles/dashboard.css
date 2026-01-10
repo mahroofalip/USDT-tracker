@@ -286,3 +286,67 @@ html, body {
   background: #020617;
 }
 
+.dashboard-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* Base button */
+.dashboard-btn {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+/* View Reports */
+.dashboard-btn.primary {
+  background: #228be6;
+  color: #fff;
+}
+
+.dashboard-btn.primary:hover {
+  background: #1c7ed6;
+}
+
+/* Analytics */
+.dashboard-btn.secondary {
+  background: #111827;
+  color: #38bdf8;
+  border: 1px solid #1f2937;
+}
+
+.dashboard-btn.secondary:hover {
+  background: #0b1220;
+}
+
+/* Delete */
+.dashboard-btn.danger {
+  background: transparent;
+  color: #ef4444;
+  border: 1px solid #ef4444;
+}
+
+.dashboard-btn.danger:hover {
+  background: rgba(239, 68, 68, 0.1);
+}
+
+/* Logout */
+.dashboard-btn.outline {
+  background: transparent;
+  color: #e5e7eb;
+  border: 1px solid #374151;
+}
+
+.dashboard-btn.outline:hover {
+  background: #111827;
+}
