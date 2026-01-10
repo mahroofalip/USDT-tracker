@@ -1,65 +1,66 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { supabase } from "./lib/supabase";
+
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import AppLayout from "./pages/AppLayout";
-import { supabase } from "./lib/supabase";
-import { useEffect, useState } from "react";
-import Graphs from "./pages/Graphs";
 import Dashboard from "./components/Dashboard";
 import Reports from "./pages/Reports";
+import Graphs from "./pages/Graphs";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 export default function App() {
   const [loading, setLoading] = useState(true);
   const [session, setSession] = useState(null);
 
   useEffect(() => {
-    // Get current session
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setLoading(false);
     });
 
-    // Listen for auth changes
-    const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        setSession(session);
-      }
-    );
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+    });
 
-    return () => {
-      listener.subscription.unsubscribe();
-    };
+    return () => subscription.unsubscribe();
   }, []);
 
   if (loading) {
-    return (
-      <div className="h-screen flex items-center justify-center">
-        Loading...
-      </div>
-    );
+    return <div style={{ color: "#fff", textAlign: "center" }}>Loading...</div>;
   }
 
   return (
     <BrowserRouter>
       <Routes>
-        {/* Public routes */}
+        {/* ================= PUBLIC ROUTES ================= */}
         <Route
           path="/login"
-          element={!session ? <Login /> : <Navigate to="/" />}
+          element={!session ? <Login /> : <Navigate to="/" replace />}
         />
         <Route
           path="/register"
-          element={!session ? <Register /> : <Navigate to="/" />}
+          element={!session ? <Register /> : <Navigate to="/" replace />}
         />
 
-        {/* Protected route */}
+        {/* ================= PROTECTED ROUTES ================= */}
         <Route
-          path="/*"
-          element={session ? <AppLayout /> : <Navigate to="/login" />}
-        />
-        <Route path="/graphs" element={<Graphs />} />
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/reports" element={<Reports />} />
+          element={
+            <ProtectedRoute>
+              <AppLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/reports" element={<Reports />} />
+          <Route path="/graphs" element={<Graphs />} />
+        </Route>
+
+        {/* ================= FALLBACK ================= */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

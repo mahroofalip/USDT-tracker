@@ -37,6 +37,14 @@ export default function Login() {
     }
   };
 
+  useEffect(() => {
+  supabase.auth.getSession().then(({ data }) => {
+    if (data.session) {
+      navigate("/dashboard");
+    }
+  });
+}, []);
+
   return (
     <div className="auth-page">
       <div className="auth-card">
