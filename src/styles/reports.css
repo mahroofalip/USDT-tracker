@@ -221,3 +221,19 @@
   opacity: 0.85;
   font-size: 13px;
 }
+
+
+.reports-table tr {
+  transition: background 0.2s ease;
+}
+
+.reports-table tr:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+
+.badge.bonus {
+  background: #facc15;
+  color: #000;
+  font-weight: 600;
+}
