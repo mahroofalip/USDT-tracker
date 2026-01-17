@@ -120,7 +120,7 @@ export default function Dashboard() {
             <div
               className={`stat-value ${stats.netProfit >= 0 ? "green" : "red"}`}
             >
-              ₹ {Number(stats.netProfit || 0)}
+              ₹ {Number(stats.netProfit.toFixed(1) || 0)}
             </div>
           </div>
 
