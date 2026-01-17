@@ -131,17 +131,17 @@ export default function Dashboard() {
 
           <div className="stat-card">
             <div className="stat-label">Income (Sell + Extra)</div>
-            <div className="stat-value green">₹ {stats.income}</div>
+            <div className="stat-value green">₹ {stats.income.toFixed(1)}</div>
           </div>
 
           <div className="stat-card">
             <div className="stat-label">Turnover</div>
-            <div className="stat-value blue">₹ {stats.turnover}</div>
+            <div className="stat-value blue">₹ {stats.turnover.toFixed(1)}</div>
           </div>
 
           <div className="stat-card">
             <div className="stat-label">Bonus</div>
-            <div className="stat-value gold">₹ {stats.bonus}</div>
+            <div className="stat-value gold">₹ {stats.bonus.toFixed(1)}</div>
           </div>
 
           <div className="stat-card">
@@ -149,7 +149,7 @@ export default function Dashboard() {
             <div
               className={`stat-value ${stats.extraKept >= 0 ? "green" : "red"}`}
             >
-              ₹ {stats.extraKept}
+              ₹ {stats.extraKept.toFixed(1)}
             </div>
           </div>
 

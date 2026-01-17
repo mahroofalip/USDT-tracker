@@ -218,7 +218,7 @@ export default function Reports() {
                     </td>
 
                     <td className={row.totalProfit >= 0 ? "profit" : "loss"}>
-                      ₹{row.totalProfit.toFixed(2)}
+                      ₹{row.totalProfit.toFixed(1)}
                     </td>
 
                     <td>{row.note || "-"}</td>

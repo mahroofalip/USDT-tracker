@@ -1,10 +1,4 @@
 // =====================
-// HELPERS
-// =====================
-const round = (value, decimals = 2) =>
-  Number(Number(value || 0).toFixed(decimals));
-
-// =====================
 // TRADES
 // =====================
 export function calculateTrades(trades) {
@@ -12,23 +6,28 @@ export function calculateTrades(trades) {
   const sellTrades = trades.filter(t => t.type === "SELL");
 
   // 💸 Money spent
-  const expense = round(
-    buyTrades.reduce((sum, t) => sum + Number(t.inr_amount || 0), 0)
+  const expense = buyTrades.reduce(
+    (sum, t) => sum + Number(t.inr_amount || 0),
+    0
   );
 
   // 💰 Money received from sells
-  const sellIncome = round(
-    sellTrades.reduce((sum, t) => sum + Number(t.inr_amount || 0), 0)
+  const sellIncome = sellTrades.reduce(
+    (sum, t) => sum + Number(t.inr_amount || 0),
+    0
   );
 
   // 📈 Pure trading profit
-  const tradeProfit = round(sellIncome - expense);
+  const tradeProfit = sellTrades.reduce(
+    (sum, t) => sum + Number(t.profit || 0),
+    0
+  );
 
   return {
     expense,
     sellIncome,
     tradeProfit,
-    turnover: round(expense + sellIncome),
+    turnover: expense + sellIncome,
   };
 }
 
@@ -36,8 +35,9 @@ export function calculateTrades(trades) {
 // BONUS
 // =====================
 export function calculateBonus(bonuses) {
-  return round(
-    bonuses.reduce((sum, b) => sum + Number(b.amount || 0), 0)
+  return bonuses.reduce(
+    (sum, b) => sum + Number(b.amount || 0),
+    0
   );
 }
 
@@ -53,7 +53,7 @@ export function calculateExtra(extras) {
     if (e.status === "RETURNED") balance -= amt;
   });
 
-  return round(balance);
+  return balance;
 }
 
 // =====================
@@ -63,18 +63,16 @@ export function calculateNet(trades, bonuses, extras) {
   const trade = calculateTrades(trades);
   const bonus = calculateBonus(bonuses);
   const extra = calculateExtra(extras);
-
-  const income = round(trade.sellIncome + bonus + extra);
-  const turnover = round(trade.turnover + bonus + extra);
-  const netProfit = round(trade.tradeProfit + bonus + extra);
-
+  const netProfit = Number(trade.tradeProfit || 0) + Number(bonus || 0);   
   return {
-    expense: trade.expense,
-    income,
-    turnover,
-    profit: trade.tradeProfit -extra,
-    bonus,
-    extraKept: extra,
-    netProfit, // ✅ always rounded number
+    expense: trade.expense || 0,
+    income: trade.sellIncome + bonus + extra,
+    turnover: trade.turnover + extra + bonus|| 0,
+    profit: trade.tradeProfit || 0,
+    bonus: bonus || 0,
+    extraKept: extra || 0,
+    // ✅ ALWAYS A NUMBER
+    netProfit,
   };
 }
+

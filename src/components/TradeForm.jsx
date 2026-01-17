@@ -15,9 +15,7 @@ export default function TradeForm({ onSaved }) {
   // =========================
   useEffect(() => {
     const loadAvgBuy = async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
       const { data } = await supabase
@@ -41,46 +39,34 @@ export default function TradeForm({ onSaved }) {
   }, []);
 
   // =========================
-  // LIVE CALCULATION
+  // LIVE CALC
   // =========================
   useEffect(() => {
     if (!rate) return;
 
     if (type === "BUY") {
-      setUsdt(inr ? (Number(inr) / Number(rate)).toFixed(4) : "");
+      setUsdt(inr ? (Number(inr) / Number(rate)).toFixed(1) : "");
       setProfit(0);
     }
 
     if (type === "SELL") {
-      setInr(usdt ? (Number(usdt) * Number(rate)).toFixed(2) : "");
+      setInr(usdt ? (Number(usdt) * Number(rate)).toFixed(1) : "");
 
       if (avgBuyRate > 0 && usdt) {
-        setProfit(((Number(rate) - avgBuyRate) * Number(usdt)).toFixed(2));
+        setProfit(((Number(rate) - avgBuyRate) * Number(usdt)).toFixed(1));
       } else {
-        setProfit(0);
+        setProfit(0); // no buy history
       }
     }
   }, [type, inr, rate, usdt, avgBuyRate]);
 
   // =========================
-  // SAVE TRADE (UTC SAFE)
+  // SAVE
   // =========================
   const saveTrade = async () => {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return alert("Not logged in");
 
-    if (!user) {
-      alert("Not logged in");
-      return;
-    }
-
-    // Always store UTC timestamp (BEST PRACTICE)
-    const istDate = new Date().toLocaleDateString("en-CA", {
-     timeZone: "Asia/Kolkata",
-    });
-
-    //  alert(istDate);
     const { error } = await supabase.from("trades").insert({
       user_id: user.id,
       type,
@@ -89,15 +75,11 @@ export default function TradeForm({ onSaved }) {
       usdt_quantity: Number(usdt),
       profit: type === "SELL" && avgBuyRate > 0 ? Number(profit) : 0,
       note,
-      trade_date: istDate, // 🔑 UTC timestamp
+      trade_date: new Date(),
     });
 
-    if (error) {
-      alert(error.message);
-      return;
-    }
+    if (error) return alert(error.message);
 
-    // Reset form
     setInr("");
     setRate("");
     setUsdt("");
@@ -109,29 +91,21 @@ export default function TradeForm({ onSaved }) {
 
   return (
     <>
-      <select value={type} onChange={(e) => setType(e.target.value)}>
+      <select value={type} onChange={e => setType(e.target.value)}>
         <option value="BUY">BUY</option>
         <option value="SELL">SELL</option>
       </select>
 
       {type === "BUY" ? (
-        <input
-          placeholder="INR Amount"
-          value={inr}
-          onChange={(e) => setInr(e.target.value)}
-        />
+        <input placeholder="INR Amount" value={inr} onChange={e => setInr(e.target.value)} />
       ) : (
-        <input
-          placeholder="USDT Quantity"
-          value={usdt}
-          onChange={(e) => setUsdt(e.target.value)}
-        />
+        <input placeholder="USDT Quantity" value={usdt} onChange={e => setUsdt(e.target.value)} />
       )}
 
       <input
         placeholder="Rate (₹ per USDT)"
         value={rate}
-        onChange={(e) => setRate(e.target.value)}
+        onChange={e => setRate(e.target.value)}
       />
 
       {type === "BUY" && <div>USDT: {usdt}</div>}
@@ -139,7 +113,6 @@ export default function TradeForm({ onSaved }) {
       {type === "SELL" && (
         <>
           <div>INR Received: ₹ {inr}</div>
-
           {avgBuyRate > 0 ? (
             <div style={{ color: profit >= 0 ? "#22c55e" : "#ef4444" }}>
               Profit: ₹ {profit}
@@ -155,7 +128,7 @@ export default function TradeForm({ onSaved }) {
       <input
         placeholder="Note (optional)"
         value={note}
-        onChange={(e) => setNote(e.target.value)}
+        onChange={e => setNote(e.target.value)}
       />
 
       <button onClick={saveTrade}>Save Trade</button>
